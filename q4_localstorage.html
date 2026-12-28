@@ -1,0 +1,226 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>YOUR_ROLL_NUMBER</title>
+</head>
+<body>
+
+    <h2>Registration Form</h2>
+
+    <form onsubmit="registerUser(event)">
+
+        Full Name:
+        <input type="text" id="name">
+        <span id="nameError" style="color:red"></span>
+        <br><br>
+
+        Email:
+        <input type="text" id="email">
+        <span id="emailError" style="color:red"></span>
+        <br><br>
+
+        Password:
+        <input type="password" id="password">
+        <span id="passwordError" style="color:red"></span>
+        <br><br>
+
+        Confirm Password:
+        <input type="password" id="confirmPassword">
+        <span id="confirmError" style="color:red"></span>
+        <br><br>
+
+        Age:
+        <input type="number" id="age">
+        <span id="ageError" style="color:red"></span>
+        <br><br>
+
+        <input type="checkbox" id="terms">
+        I agree to terms & conditions
+        <span id="termsError" style="color:red"></span>
+        <br><br>
+
+        <button type="submit">Register</button>
+
+    </form>
+
+    <h3 id="message" style="color:red"></h3>
+
+    <h2>Registered Users</h2>
+
+    <table border="1" cellpadding="8">
+        <thead>
+            <tr>
+                <th>S.N.</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Age</th>
+            </tr>
+        </thead>
+
+        <tbody id="userTable"></tbody>
+    </table>
+
+    <br>
+
+    <button onclick="clearUsers()">Clear All Users</button>
+
+    <script>
+
+        // Load users from localStorage
+        function displayUsers() {
+
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+
+            let table = document.getElementById("userTable");
+
+            table.innerHTML = "";
+
+            users.forEach(function(user, index) {
+
+                let row = table.insertRow();
+
+                row.insertCell(0).innerText = index + 1;
+                row.insertCell(1).innerText = user.name;
+                row.insertCell(2).innerText = user.email;
+                row.insertCell(3).innerText = user.age;
+
+            });
+        }
+
+
+        // Registration function
+        function registerUser(event) {
+
+            event.preventDefault();
+
+            let isValid = true;
+
+            let name = document.getElementById("name").value.trim();
+            let email = document.getElementById("email").value.trim();
+            let password = document.getElementById("password").value;
+            let confirmPassword = document.getElementById("confirmPassword").value;
+            let age = document.getElementById("age").value;
+            let terms = document.getElementById("terms").checked;
+
+            let errors = ["nameError", "emailError", "passwordError",
+                          "confirmError", "ageError", "termsError"];
+
+            errors.forEach(function(id) {
+                document.getElementById(id).innerText = "";
+            });
+
+            document.getElementById("message").innerText = "";
+
+            // Name validation
+            if (name === "" || name.length < 3) {
+                document.getElementById("nameError").innerText =
+                "Enter a name with at least 3 characters";
+                isValid = false;
+            }
+
+            // Email validation
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (email === "") {
+                document.getElementById("emailError").innerText =
+                "Email is required";
+                isValid = false;
+            }
+            else if (!emailPattern.test(email)) {
+                document.getElementById("emailError").innerText =
+                "Enter a valid email";
+                isValid = false;
+            }
+
+            // Password validation
+            if (password.length < 6) {
+                document.getElementById("passwordError").innerText =
+                "Password must be at least 6 characters";
+                isValid = false;
+            }
+
+            // Confirm password validation
+            if (confirmPassword !== password) {
+                document.getElementById("confirmError").innerText =
+                "Passwords do not match";
+                isValid = false;
+            }
+
+            // Age validation
+            if (age === "" || Number(age) < 18) {
+                document.getElementById("ageError").innerText =
+                "Age must be 18 or above";
+                isValid = false;
+            }
+
+            // Terms validation
+            if (!terms) {
+                document.getElementById("termsError").innerText =
+                "Please accept terms and conditions";
+                isValid = false;
+            }
+
+            if (!isValid) {
+                return;
+            }
+
+            // Get existing users
+            let users = JSON.parse(localStorage.getItem("users")) || [];
+
+            // Check duplicate email
+            let existingUser = users.find(function(user) {
+                return user.email.toLowerCase() === email.toLowerCase();
+            });
+
+            if (existingUser) {
+                document.getElementById("message").innerText =
+                "Error: User already registered";
+
+                return;
+            }
+
+            // Create user object (without password)
+            let newUser = {
+                name: name,
+                email: email,
+                age: Number(age)
+            };
+
+            // Add new user
+            users.push(newUser);
+
+            // Save users in localStorage
+            localStorage.setItem("users", JSON.stringify(users));
+
+            alert("Registration successful!");
+
+            // Update table
+            displayUsers();
+
+            // Reset form
+            document.querySelector("form").reset();
+
+        }
+
+
+        // Clear all registered users
+        function clearUsers() {
+
+            localStorage.removeItem("users");
+
+            displayUsers();
+
+            document.getElementById("message").innerText = "";
+
+            alert("All users cleared!");
+        }
+
+
+        // Display saved users when page loads
+        displayUsers();
+
+    </script>
+
+</body>
+</html>

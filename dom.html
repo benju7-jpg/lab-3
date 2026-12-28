@@ -1,0 +1,47 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>11</title>
+</head>
+<body>
+
+    <h2>DOM Manipulation</h2>
+
+    <p id="myText">Welcome to JavaScript Lab!</p>
+
+    <label>New Text:</label>
+    <input type="text" id="newText">
+
+    <br><br>
+
+    <button onclick="changeText()">Change Text</button>
+    <button onclick="changeColor()">Change Color</button>
+
+    <script>
+
+        // Function to change paragraph text
+        function changeText() {
+
+            let text = document.getElementById("newText").value;
+
+            document.getElementById("myText").innerText = text;
+        }
+
+        // Function to toggle paragraph color
+        function changeColor() {
+
+            let paragraph = document.getElementById("myText");
+
+            if (paragraph.style.color === "red") {
+                paragraph.style.color = "black";
+            }
+            else {
+                paragraph.style.color = "red";
+            }
+        }
+
+    </script>
+
+</body>
+</html>
